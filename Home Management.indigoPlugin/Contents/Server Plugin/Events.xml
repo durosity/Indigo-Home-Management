@@ -1,0 +1,220 @@
+<?xml version="1.0"?>
+<Events>
+    <!-- House Mode Events -->
+    <Event id="modeChanged">
+        <Name>Mode Changed</Name>
+        <TriggerLabel>Mode Changed</TriggerLabel>
+        <ConfigUI>
+            <Field id="controllerId" type="menu">
+                <Label>Home Mode Controller:</Label>
+                <List class="self" filter="id" method="getControllerDevices"/>
+            </Field>
+            <Field id="modeName" type="textfield">
+                <Label>Mode Name (optional):</Label>
+                <Description>Leave blank to trigger on any mode change</Description>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="normalModeChanged">
+        <Name>Normal Mode Changed</Name>
+        <TriggerLabel>Normal Mode Changed</TriggerLabel>
+        <ConfigUI>
+            <Field id="controllerId" type="menu">
+                <Label>Home Mode Controller:</Label>
+                <List class="self" filter="id" method="getControllerDevices"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="specialModeActivated">
+        <Name>Special Mode Activated</Name>
+        <TriggerLabel>Special Mode Activated</TriggerLabel>
+        <ConfigUI>
+            <Field id="controllerId" type="menu">
+                <Label>Home Mode Controller:</Label>
+                <List class="self" filter="id" method="getControllerDevices"/>
+            </Field>
+            <Field id="modeName" type="textfield">
+                <Label>Mode Name (optional):</Label>
+                <Description>Leave blank to trigger on any special mode</Description>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="specialModeDeactivated">
+        <Name>Special Mode Deactivated</Name>
+        <TriggerLabel>Special Mode Deactivated</TriggerLabel>
+        <ConfigUI>
+            <Field id="controllerId" type="menu">
+                <Label>Home Mode Controller:</Label>
+                <List class="self" filter="id" method="getControllerDevices"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <!-- Room Occupancy Events -->
+    <Event id="lightLevelChanged">
+        <Name>Light Level Changed</Name>
+        <TriggerLabel>Light Level Changed</TriggerLabel>
+        <ConfigUI>
+            <Field id="controllerId" type="menu">
+                <Label>Home Mode Controller:</Label>
+                <List class="self" filter="id" method="getControllerDevices"/>
+            </Field>
+            <Field id="lightLevel" type="menu" defaultValue="any">
+                <Label>Changes to:</Label>
+                <List>
+                    <Option value="any">Any level</Option>
+                    <Option value="Bright">Bright</Option>
+                    <Option value="Dull">Dull</Option>
+                    <Option value="Dark">Dark</Option>
+                </List>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="routineFinished">
+        <Name>Routine Finished</Name>
+        <TriggerLabel>Routine Finished</TriggerLabel>
+        <ConfigUI>
+            <Field id="routineId" type="menu" defaultValue="">
+                <Label>Routine:</Label>
+                <List class="self" filter="any" method="getRoutines"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="roomBecameOccupied">
+        <Name>Room Became Occupied</Name>
+        <TriggerLabel>Room Became Occupied</TriggerLabel>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu">
+                <Label>Room Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="roomBecameVacant">
+        <Name>Room Became Vacant</Name>
+        <TriggerLabel>Room Became Vacant</TriggerLabel>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu">
+                <Label>Room Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="roomTimerStarted">
+        <Name>Room Occupancy Timer Started</Name>
+        <TriggerLabel>Room Timer Started</TriggerLabel>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu">
+                <Label>Room Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="roomTimerExpired">
+        <Name>Room Occupancy Timer Expired</Name>
+        <TriggerLabel>Room Timer Expired</TriggerLabel>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu">
+                <Label>Room Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="roomHoldActivated">
+        <Name>Room Hold Activated</Name>
+        <TriggerLabel>Room Hold Activated</TriggerLabel>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu">
+                <Label>Room Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="roomHoldDeactivated">
+        <Name>Room Hold Deactivated</Name>
+        <TriggerLabel>Room Hold Deactivated</TriggerLabel>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu">
+                <Label>Room Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="roomForceOffActivated">
+        <Name>Room Force Off Activated</Name>
+        <TriggerLabel>Room Force Off Activated</TriggerLabel>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu">
+                <Label>Room Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="roomLogicalAssumptionActivated">
+        <Name>Room Logical Assumption Activated</Name>
+        <TriggerLabel>Room Logical Assumption Activated</TriggerLabel>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu">
+                <Label>Room Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="roomLogicalAssumptionCleared">
+        <Name>Room Logical Assumption Cleared</Name>
+        <TriggerLabel>Room Logical Assumption Cleared</TriggerLabel>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu">
+                <Label>Room Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="windowLeftOpenVacant">
+        <Name>Window Left Open When Room Vacant</Name>
+        <TriggerLabel>Window Left Open When Room Vacant</TriggerLabel>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu">
+                <Label>Room Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <!-- Zone Occupancy Events -->
+    <Event id="zoneBecameOccupied">
+        <Name>Zone Became Occupied</Name>
+        <TriggerLabel>Zone Became Occupied</TriggerLabel>
+        <ConfigUI>
+            <Field id="zoneSensorId" type="menu">
+                <Label>Zone Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getZoneSensors"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="zoneBecameVacant">
+        <Name>Zone Became Vacant</Name>
+        <TriggerLabel>Zone Became Vacant</TriggerLabel>
+        <ConfigUI>
+            <Field id="zoneSensorId" type="menu">
+                <Label>Zone Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getZoneSensors"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+</Events>

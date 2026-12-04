@@ -29,6 +29,8 @@ A room is configured with four kinds of sensors:
 
 When the room becomes occupied a configurable vacancy timer starts. Presence sensors activating cancel the timer; presence sensors all going inactive restart it. When the timer expires, the room becomes vacant.
 
+While a timer is counting down, the device shows the time left in minutes (e.g. `Auto / 45m` or `Auto / 6h 49m`). The `timerRemaining` state stays in seconds so existing triggers keep working; its displayed value is in minutes. To keep load on the Indigo server down, the countdown states are written at most every 30 seconds — the timer itself still expires on the exact second.
+
 ### Logical Assumptions
 
 The classic problem: you walk into the bathroom, close the door, sit still for 90 seconds — the motion sensor times out and the lights turn off. Logical assumptions solve this.
@@ -49,6 +51,8 @@ Per-room: fire an action group N seconds before the vacancy timer expires. Usefu
 ### Hold
 
 Each room gets a companion Hold device. When the Hold is on, the room stays occupied regardless of sensors. Useful for "stop turning the lights off, I'm watching TV". Hold deactivates only when explicitly turned off or via a configured action group.
+
+Each Hold device has a **Log hold deactivation** option (off by default). Tick it if you want "Occupancy hold deactivated" written to the Event Log when that hold is turned off.
 
 ### Force-Off Timeout
 
@@ -71,8 +75,8 @@ Special modes don't disrupt the cycle — they overlay on top, and when they end
 
 ## Installation
 
-1. Download the latest release from the [releases page](https://github.com/Durosity/HomeManagement/releases).
-2. Double-click the `.indigoplugin` file. Indigo will offer to install it.
+1. Download the latest release from the [releases page](https://github.com/durosity/Indigo-Home-Management/releases).
+2. Unzip it and double-click `Home Management.indigoPlugin`. Indigo will offer to install it.
 3. Enable the plugin in Plugins → Home Management.
 4. Configure the log level (Plugins → Home Management → Configure...). Default is Info; bump to Detailed or Debug if you're troubleshooting.
 

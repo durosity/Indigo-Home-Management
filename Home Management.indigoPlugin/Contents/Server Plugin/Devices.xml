@@ -1,0 +1,1229 @@
+<?xml version="1.0"?>
+<Devices>
+    <!-- House Mode Controller -->
+    <Device type="custom" id="homeModeController">
+        <Name>Home Mode Controller</Name>
+        <ConfigUI>
+            <Field id="instructionsLabel" type="label">
+                <Label>Configure your home modes below. Normal modes follow schedules and sensors, while special modes temporarily override them.</Label>
+            </Field>
+            
+            <Field id="normalModesLabel" type="label" fontSize="regular" fontColor="darkgray">
+                <Label>Normal Modes (comma-separated): e.g., Dawn,Daytime,Dusk,Evening,Bedtime,Night</Label>
+            </Field>
+            <Field id="normalModes" type="textfield" defaultValue="Dawn,Daytime,Dusk,Evening,Bedtime,Night">
+                <Label>Normal Modes:</Label>
+            </Field>
+            
+            <Field id="specialModesLabel" type="label" fontSize="regular" fontColor="darkgray">
+                <Label>Special Modes (comma-separated): e.g., Cleaning,Napping,Party,Away</Label>
+            </Field>
+            <Field id="specialModes" type="textfield" defaultValue="Cleaning,Napping,Away">
+                <Label>Special Modes:</Label>
+            </Field>
+            
+            <Field id="separator1" type="separator"/>
+            
+            <Field id="autoCreateDevices" type="checkbox" defaultValue="true">
+                <Label>Auto-create mode switch devices:</Label>
+                <Description>Automatically create on/off devices for each mode</Description>
+            </Field>
+            
+            <Field id="separator_vars" type="separator"/>
+            
+            <Field id="varBindingsLabel" type="label">
+                <Label>Variable Bindings (optional)</Label>
+            </Field>
+            
+            <Field id="currentModeVariableId" type="menu" defaultValue="-1">
+                <Label>Set Variable to Current Mode:</Label>
+                <List class="indigo.variables"/>
+                <Description>Variable will be set to the active mode name (normal or special) whenever it changes</Description>
+            </Field>
+            
+            <Field id="normalModeVariableId" type="menu" defaultValue="-1">
+                <Label>Set Variable to Normal Mode:</Label>
+                <List class="indigo.variables"/>
+                <Description>Variable will be set to the current normal mode name (what would be active if no special mode were set)</Description>
+            </Field>
+            
+            <Field id="separator_special" type="separator"/>
+            
+            <Field id="specialStacking" type="menu" defaultValue="stack">
+                <Label>Special modes:</Label>
+                <List>
+                    <Option value="stack">Several can be active — the highest priority one wins</Option>
+                    <Option value="replace">Only one at a time — a new one replaces the old one</Option>
+                </List>
+                <Description>Priority is set on each special mode's switch device</Description>
+            </Field>
+            
+            <Field id="separator_light" type="separator"/>
+            
+            <Field id="useLightLevel" type="checkbox" defaultValue="false">
+                <Label>Track light level:</Label>
+                <Description>Work out Bright / Dull / Dark into the lightLevel state</Description>
+            </Field>
+            
+            <Field id="lightSourceType" type="menu" defaultValue="numericDevice" visibleBindingId="useLightLevel" visibleBindingValue="true">
+                <Label>Light level from:</Label>
+                <List>
+                    <Option value="numericDevice">A device state with a number (lux, solar radiation…)</Option>
+                    <Option value="numericVariable">A variable with a number</Option>
+                    <Option value="darkFlags">Dark / light flags on one or more devices (e.g. camera isDark)</Option>
+                </List>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            
+            <Field id="lightDeviceId" type="menu" visibleBindingId="lightSourceType" visibleBindingValue="numericDevice">
+                <Label>Device:</Label>
+                <List class="indigo.devices"/>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            
+            <Field id="lightStateName" type="menu" visibleBindingId="lightSourceType" visibleBindingValue="numericDevice">
+                <Label>State:</Label>
+                <List class="self" filter="lightDeviceId" method="getStateList" dynamicReload="true"/>
+            </Field>
+            
+            <Field id="lightVariableId" type="menu" visibleBindingId="lightSourceType" visibleBindingValue="numericVariable">
+                <Label>Variable:</Label>
+                <List class="indigo.variables"/>
+            </Field>
+            
+            <Field id="darkBelow" type="textfield" defaultValue="30" visibleBindingId="lightSourceType" visibleBindingValue="numericDevice,numericVariable">
+                <Label>Dark below:</Label>
+                <Description>Values below this are Dark</Description>
+            </Field>
+            
+            <Field id="brightAbove" type="textfield" defaultValue="300" visibleBindingId="lightSourceType" visibleBindingValue="numericDevice,numericVariable">
+                <Label>Bright above:</Label>
+                <Description>Values above this are Bright. In between is Dull.</Description>
+            </Field>
+            
+            <Field id="darkFlagDevices" type="list" rows="8" visibleBindingId="lightSourceType" visibleBindingValue="darkFlags">
+                <Label>Devices:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+            
+            <Field id="darkFlagState" type="textfield" defaultValue="isDark" visibleBindingId="lightSourceType" visibleBindingValue="darkFlags">
+                <Label>State that is true when dark:</Label>
+                <Description>All dark = Dark, some dark = Dull, none dark = Bright</Description>
+            </Field>
+            
+            <Field id="lightLevelDelay" type="textfield" defaultValue="300" visibleBindingId="useLightLevel" visibleBindingValue="true">
+                <Label>Change after (seconds):</Label>
+                <Description>A new level must hold this long before lightLevel changes, so passing clouds don't flicker it</Description>
+            </Field>
+            
+            <Field id="lightLevelVariableId" type="menu" defaultValue="-1" visibleBindingId="useLightLevel" visibleBindingValue="true">
+                <Label>Set Variable to Light Level:</Label>
+                <List class="indigo.variables"/>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="currentMode">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Current Mode</TriggerLabel>
+                <ControlPageLabel>Current Mode</ControlPageLabel>
+            </State>
+            <State id="normalMode">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Normal Mode</TriggerLabel>
+                <ControlPageLabel>Normal Mode</ControlPageLabel>
+            </State>
+            <State id="previousMode">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Previous Mode</TriggerLabel>
+                <ControlPageLabel>Previous Mode</ControlPageLabel>
+            </State>
+            <State id="modeType">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Mode Type</TriggerLabel>
+                <ControlPageLabel>Mode Type</ControlPageLabel>
+            </State>
+            <State id="activeSpecialModes">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Active Special Modes</TriggerLabel>
+                <ControlPageLabel>Active Special Modes</ControlPageLabel>
+            </State>
+            <State id="activeSpecialsData">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Active Specials (internal)</TriggerLabel>
+                <ControlPageLabel>Active Specials (internal)</ControlPageLabel>
+            </State>
+            <State id="lightLevel">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Light Level (Bright / Dull / Dark)</TriggerLabel>
+                <ControlPageLabel>Light Level</ControlPageLabel>
+            </State>
+            <State id="lightValue">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Light Reading</TriggerLabel>
+                <ControlPageLabel>Light Reading</ControlPageLabel>
+            </State>
+            <State id="lightLevelSince">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Light Level Since</TriggerLabel>
+                <ControlPageLabel>Light Level Since</ControlPageLabel>
+            </State>
+        </States>
+    </Device>
+    
+    <!-- Mode Switch Device (auto-created) -->
+    <Device type="relay" id="modeSwitch">
+        <Name>Home Mode Switch</Name>
+        <ConfigUI>
+            <Field id="controllerId" type="menu">
+                <Label>Home Mode Controller:</Label>
+                <List class="self" filter="id" method="getControllerDevices"/>
+            </Field>
+            <Field id="modeName" type="textfield" readonly="true">
+                <Label>Mode Name:</Label>
+            </Field>
+            <Field id="modeType" type="textfield" readonly="true">
+                <Label>Mode Type:</Label>
+            </Field>
+            
+            <Field id="separator1" type="separator"/>
+            
+            <!-- NORMAL MODE FIELDS -->
+            <Field id="scheduleLabel" type="label" visibleBindingId="modeType" visibleBindingValue="normal">
+                <Label>Schedule Configuration (Normal Modes Only)</Label>
+            </Field>
+            
+            <Field id="useSchedule" type="checkbox" defaultValue="false" visibleBindingId="modeType" visibleBindingValue="normal">
+                <Label>Use time schedule:</Label>
+                <Description>Mode activates at this scheduled time at the latest</Description>
+            </Field>
+            
+            <Field id="scheduleTime" type="textfield" defaultValue="00:00" visibleBindingId="useSchedule" visibleBindingValue="true">
+                <Label>Scheduled Activation Time (HH:MM):</Label>
+            </Field>
+            
+            <Field id="useLuxSensor" type="checkbox" defaultValue="false" visibleBindingId="modeType" visibleBindingValue="normal">
+                <Label>Use lux sensor (within window):</Label>
+                <Description>Lux can pull this mode forward earlier than its scheduled time</Description>
+            </Field>
+            
+            <Field id="luxSource" type="menu" defaultValue="sensor" visibleBindingId="useLuxSensor" visibleBindingValue="true">
+                <Label>Use:</Label>
+                <List>
+                    <Option value="sensor">A lux sensor (threshold below)</Option>
+                    <Option value="lightLevel">The controller's light level</Option>
+                </List>
+            </Field>
+            
+            <Field id="lightLevelTarget" type="menu" defaultValue="Dark" visibleBindingId="luxSource" visibleBindingValue="lightLevel">
+                <Label>Bring forward when light level is:</Label>
+                <List>
+                    <Option value="Dark">Dark</Option>
+                    <Option value="DullOrDark">Dull or Dark</Option>
+                    <Option value="Bright">Bright</Option>
+                    <Option value="DullOrBright">Dull or Bright</Option>
+                </List>
+            </Field>
+            
+            <Field id="luxSensorId" type="menu" visibleBindingId="luxSource" visibleBindingValue="sensor">
+                <Label>Lux Sensor:</Label>
+                <List class="indigo.devices" filter="indigo.sensor"/>
+            </Field>
+            
+            <Field id="luxThreshold" type="textfield" defaultValue="100" visibleBindingId="luxSource" visibleBindingValue="sensor">
+                <Label>Lux Threshold:</Label>
+            </Field>
+            
+            <Field id="luxComparison" type="menu" defaultValue="below" visibleBindingId="luxSource" visibleBindingValue="sensor">
+                <Label>Comparison:</Label>
+                <List>
+                    <Option value="below">Below threshold (e.g. for Evening/Dusk)</Option>
+                    <Option value="above">Above threshold (e.g. for Daytime/Dawn)</Option>
+                </List>
+            </Field>
+            
+            <Field id="luxPullForwardMinutes" type="textfield" defaultValue="60" visibleBindingId="useLuxSensor" visibleBindingValue="true">
+                <Label>Pull-forward window (minutes):</Label>
+                <Description>Lux can activate this mode up to this many minutes before its scheduled time</Description>
+            </Field>
+            
+            <Field id="luxDelay" type="textfield" defaultValue="300" visibleBindingId="useLuxSensor" visibleBindingValue="true">
+                <Label>Lux confirmation delay (seconds):</Label>
+                <Description>Condition must be met continuously for this long before switching</Description>
+            </Field>
+            
+            <Field id="separator_normal_actions" type="separator" visibleBindingId="modeType" visibleBindingValue="normal"/>
+            
+            <Field id="onActivatedAction" type="menu" visibleBindingId="modeType" visibleBindingValue="normal">
+                <Label>On Activated Action Group:</Label>
+                <List class="indigo.actionGroups"/>
+            </Field>
+            
+            <Field id="onDeactivatedAction" type="menu" visibleBindingId="modeType" visibleBindingValue="normal">
+                <Label>On Deactivated Action Group:</Label>
+                <List class="indigo.actionGroups"/>
+            </Field>
+            
+            <!-- SPECIAL MODE FIELDS -->
+            <Field id="specialLabel" type="label" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>Auto-End Configuration (Special Modes Only)</Label>
+            </Field>
+            
+            <Field id="autoEndType" type="menu" defaultValue="none" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>Auto-End Behavior:</Label>
+                <List>
+                    <Option value="none">None — stays active until manually turned off</Option>
+                    <Option value="timed">Timed — ends after a fixed duration</Option>
+                    <Option value="until_next_normal_transition">Until next normal transition</Option>
+                </List>
+            </Field>
+            
+            <Field id="autoEndDurationMinutes" type="textfield" defaultValue="60" visibleBindingId="autoEndType" visibleBindingValue="timed">
+                <Label>Default Duration (minutes):</Label>
+                <Description>Default duration when this mode is activated (overridable per activation)</Description>
+            </Field>
+            
+            <Field id="priority" type="textfield" defaultValue="50" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>Priority:</Label>
+                <Description>When several special modes are active, the highest number wins (e.g. Away 90, Night 80, Cleaning 20)</Description>
+            </Field>
+            
+            <Field id="separator_conditions" type="separator" visibleBindingId="modeType" visibleBindingValue="special"/>
+            
+            <Field id="conditionsLabel" type="label" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>Automatic switching (optional). Set up to three conditions and this mode switches itself on when they're met.</Label>
+            </Field>
+            
+            <Field id="conditionMatch" type="menu" defaultValue="all" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>Switch on when:</Label>
+                <List>
+                    <Option value="all">All conditions are met</Option>
+                    <Option value="any">Any condition is met</Option>
+                </List>
+            </Field>            
+            <Field id="cond1Type" type="menu" defaultValue="none" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>Condition 1:</Label>
+                <List>
+                    <Option value="none">— none —</Option>
+                    <Option value="devices">A group of devices is on / off</Option>
+                    <Option value="state">A device state</Option>
+                    <Option value="variable">A variable</Option>
+                </List>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="cond1Devices" type="list" rows="6" visibleBindingId="cond1Type" visibleBindingValue="devices">
+                <Label>Devices:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+            <Field id="cond1DevicesRule" type="menu" defaultValue="allOff" visibleBindingId="cond1Type" visibleBindingValue="devices">
+                <Label>Condition is met when:</Label>
+                <List>
+                    <Option value="allOff">All of them are off</Option>
+                    <Option value="allOn">All of them are on</Option>
+                    <Option value="anyOn">Any of them is on</Option>
+                    <Option value="anyOff">Any of them is off</Option>
+                </List>
+            </Field>
+            <Field id="cond1Device" type="menu" visibleBindingId="cond1Type" visibleBindingValue="state">
+                <Label>Device:</Label>
+                <List class="indigo.devices"/>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="cond1State" type="menu" visibleBindingId="cond1Type" visibleBindingValue="state">
+                <Label>State:</Label>
+                <List class="self" filter="cond1Device" method="getStateList" dynamicReload="true"/>
+            </Field>
+            <Field id="cond1Variable" type="menu" visibleBindingId="cond1Type" visibleBindingValue="variable">
+                <Label>Variable:</Label>
+                <List class="indigo.variables"/>
+            </Field>
+            <Field id="cond1Op" type="menu" defaultValue="true" visibleBindingId="cond1Type" visibleBindingValue="state,variable">
+                <Label>Is:</Label>
+                <List>
+                    <Option value="true">On / true / open</Option>
+                    <Option value="false">Off / false / closed</Option>
+                    <Option value="eq">Equal to</Option>
+                    <Option value="ne">Not equal to</Option>
+                    <Option value="gt">Greater than</Option>
+                    <Option value="lt">Less than</Option>
+                    <Option value="contains">Contains</Option>
+                </List>
+            </Field>
+            <Field id="cond1Value" type="textfield" visibleBindingId="cond1Type" visibleBindingValue="state,variable">
+                <Label>Value:</Label>
+                <Description>Only used for equal / not equal / greater / less / contains. Text matches ignore capitals.</Description>
+            </Field>            
+            <Field id="cond2Type" type="menu" defaultValue="none" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>Condition 2:</Label>
+                <List>
+                    <Option value="none">— none —</Option>
+                    <Option value="devices">A group of devices is on / off</Option>
+                    <Option value="state">A device state</Option>
+                    <Option value="variable">A variable</Option>
+                </List>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="cond2Devices" type="list" rows="6" visibleBindingId="cond2Type" visibleBindingValue="devices">
+                <Label>Devices:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+            <Field id="cond2DevicesRule" type="menu" defaultValue="allOff" visibleBindingId="cond2Type" visibleBindingValue="devices">
+                <Label>Condition is met when:</Label>
+                <List>
+                    <Option value="allOff">All of them are off</Option>
+                    <Option value="allOn">All of them are on</Option>
+                    <Option value="anyOn">Any of them is on</Option>
+                    <Option value="anyOff">Any of them is off</Option>
+                </List>
+            </Field>
+            <Field id="cond2Device" type="menu" visibleBindingId="cond2Type" visibleBindingValue="state">
+                <Label>Device:</Label>
+                <List class="indigo.devices"/>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="cond2State" type="menu" visibleBindingId="cond2Type" visibleBindingValue="state">
+                <Label>State:</Label>
+                <List class="self" filter="cond2Device" method="getStateList" dynamicReload="true"/>
+            </Field>
+            <Field id="cond2Variable" type="menu" visibleBindingId="cond2Type" visibleBindingValue="variable">
+                <Label>Variable:</Label>
+                <List class="indigo.variables"/>
+            </Field>
+            <Field id="cond2Op" type="menu" defaultValue="true" visibleBindingId="cond2Type" visibleBindingValue="state,variable">
+                <Label>Is:</Label>
+                <List>
+                    <Option value="true">On / true / open</Option>
+                    <Option value="false">Off / false / closed</Option>
+                    <Option value="eq">Equal to</Option>
+                    <Option value="ne">Not equal to</Option>
+                    <Option value="gt">Greater than</Option>
+                    <Option value="lt">Less than</Option>
+                    <Option value="contains">Contains</Option>
+                </List>
+            </Field>
+            <Field id="cond2Value" type="textfield" visibleBindingId="cond2Type" visibleBindingValue="state,variable">
+                <Label>Value:</Label>
+                <Description>Only used for equal / not equal / greater / less / contains. Text matches ignore capitals.</Description>
+            </Field>            
+            <Field id="cond3Type" type="menu" defaultValue="none" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>Condition 3:</Label>
+                <List>
+                    <Option value="none">— none —</Option>
+                    <Option value="devices">A group of devices is on / off</Option>
+                    <Option value="state">A device state</Option>
+                    <Option value="variable">A variable</Option>
+                </List>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="cond3Devices" type="list" rows="6" visibleBindingId="cond3Type" visibleBindingValue="devices">
+                <Label>Devices:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+            <Field id="cond3DevicesRule" type="menu" defaultValue="allOff" visibleBindingId="cond3Type" visibleBindingValue="devices">
+                <Label>Condition is met when:</Label>
+                <List>
+                    <Option value="allOff">All of them are off</Option>
+                    <Option value="allOn">All of them are on</Option>
+                    <Option value="anyOn">Any of them is on</Option>
+                    <Option value="anyOff">Any of them is off</Option>
+                </List>
+            </Field>
+            <Field id="cond3Device" type="menu" visibleBindingId="cond3Type" visibleBindingValue="state">
+                <Label>Device:</Label>
+                <List class="indigo.devices"/>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="cond3State" type="menu" visibleBindingId="cond3Type" visibleBindingValue="state">
+                <Label>State:</Label>
+                <List class="self" filter="cond3Device" method="getStateList" dynamicReload="true"/>
+            </Field>
+            <Field id="cond3Variable" type="menu" visibleBindingId="cond3Type" visibleBindingValue="variable">
+                <Label>Variable:</Label>
+                <List class="indigo.variables"/>
+            </Field>
+            <Field id="cond3Op" type="menu" defaultValue="true" visibleBindingId="cond3Type" visibleBindingValue="state,variable">
+                <Label>Is:</Label>
+                <List>
+                    <Option value="true">On / true / open</Option>
+                    <Option value="false">Off / false / closed</Option>
+                    <Option value="eq">Equal to</Option>
+                    <Option value="ne">Not equal to</Option>
+                    <Option value="gt">Greater than</Option>
+                    <Option value="lt">Less than</Option>
+                    <Option value="contains">Contains</Option>
+                </List>
+            </Field>
+            <Field id="cond3Value" type="textfield" visibleBindingId="cond3Type" visibleBindingValue="state,variable">
+                <Label>Value:</Label>
+                <Description>Only used for equal / not equal / greater / less / contains. Text matches ignore capitals.</Description>
+            </Field>
+            
+            <Field id="activateDelay" type="textfield" defaultValue="60" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>Switch on after (seconds):</Label>
+                <Description>Conditions must hold this long first</Description>
+            </Field>
+            
+            <Field id="autoDeactivate" type="checkbox" defaultValue="true" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>Switch off automatically:</Label>
+                <Description>When it switched itself on, switch it off again once the conditions stop being met</Description>
+            </Field>
+            
+            <Field id="deactivateDelay" type="textfield" defaultValue="120" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>Switch off after (seconds):</Label>
+                <Description>Conditions must stay unmet this long first</Description>
+            </Field>
+            
+            <Field id="separator_special_actions" type="separator" visibleBindingId="modeType" visibleBindingValue="special"/>
+            
+            <Field id="onActivatedActionSpecial" type="menu" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>On Activated Action Group:</Label>
+                <List class="indigo.actionGroups"/>
+            </Field>
+            
+            <Field id="onDeactivatedActionSpecial" type="menu" visibleBindingId="modeType" visibleBindingValue="special">
+                <Label>On Deactivated Action Group:</Label>
+                <List class="indigo.actionGroups"/>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="onOffState">
+                <ValueType boolType="OnOff">Boolean</ValueType>
+                <TriggerLabel>Mode Active</TriggerLabel>
+                <ControlPageLabel>Mode Active</ControlPageLabel>
+            </State>
+            <State id="autoEndAt">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Auto End At</TriggerLabel>
+                <ControlPageLabel>Auto End At</ControlPageLabel>
+            </State>
+            <State id="autoEndRemaining">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Auto End Remaining (seconds)</TriggerLabel>
+                <ControlPageLabel>Auto End Remaining (seconds)</ControlPageLabel>
+            </State>
+            <State id="conditionsMet">
+                <ValueType boolType="TrueFalse">Boolean</ValueType>
+                <TriggerLabel>Conditions Met</TriggerLabel>
+                <ControlPageLabel>Conditions Met</ControlPageLabel>
+            </State>
+            <State id="autoActivated">
+                <ValueType boolType="TrueFalse">Boolean</ValueType>
+                <TriggerLabel>Switched On Automatically</TriggerLabel>
+                <ControlPageLabel>Switched On Automatically</ControlPageLabel>
+            </State>
+            <State id="autoSuppressed">
+                <ValueType boolType="TrueFalse">Boolean</ValueType>
+                <TriggerLabel>Automatic Switching Paused</TriggerLabel>
+                <ControlPageLabel>Automatic Switching Paused</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>onOffState</UiDisplayStateId>
+    </Device>
+    
+    <!-- Room Occupancy Sensor -->
+    <Device type="relay" id="roomOccupancy">
+        <Name>Room Occupancy Sensor</Name>
+        <ConfigUI>
+            <Field id="roomName" type="textfield">
+                <Label>Room Name:</Label>
+            </Field>
+            
+            <Field id="separator1" type="separator"/>
+            
+            <Field id="triggerSensorsLabel" type="label">
+                <Label>Trigger Sensors (any devices you want to start the room occupancy but not sustain it, eg lights)</Label>
+            </Field>
+            <Field id="triggerSensors" type="list" rows="12">
+                <Label>Trigger Sensors:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+            <Field id="suppressTriggersOnStartup" type="checkbox" defaultValue="true">
+                <Label>Suppress triggers on startup:</Label>
+                <Description>Don't trigger occupancy from already-active trigger sensors when plugin starts</Description>
+            </Field>
+            
+            <Field id="presenceSensorsLabel" type="label">
+                <Label>Presence Sensors (motion, bed, chair sensors - sustain occupancy)</Label>
+            </Field>
+            <Field id="presenceSensors" type="list" rows="12">
+                <Label>Presence Sensors:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+            <Field id="suppressPresenceOnStartup" type="checkbox" defaultValue="true">
+                <Label>Suppress presence on startup:</Label>
+                <Description>Don't activate occupancy from already-active presence sensors when plugin starts</Description>
+            </Field>
+            
+            <Field id="preserveStateOnRestart" type="checkbox" defaultValue="true">
+                <Label>Preserve room state across plugin restart:</Label>
+                <Description>Keep the occupied state and resume the vacancy countdown after a plugin restart (uses real elapsed time)</Description>
+            </Field>
+            
+            <Field id="doorSensorsLabel" type="label">
+                <Label>Door Sensors (Occupied Assumptions)</Label>
+            </Field>
+            
+            <Field id="doorSensors" type="list" rows="12">
+                <Label>Door sensors:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+            
+            <Field id="doorsActAsTriggers" type="checkbox" defaultValue="false">
+                <Label>Doors also trigger occupancy:</Label>
+                <Description>Opening any door listed above marks the room occupied (saves listing the door in trigger sensors too)</Description>
+            </Field>
+            
+            <Field id="windowSensorsLabel" type="label">
+                <Label>Window Sensors</Label>
+            </Field>
+            
+            <Field id="windowSensors" type="list" rows="12">
+                <Label>Window sensors:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+            
+            <Field id="windowsSustainOccupancy" type="checkbox" defaultValue="false">
+                <Label>Open windows sustain occupancy:</Label>
+                <Description>If checked, room stays occupied while any window is open</Description>
+            </Field>
+            
+            <Field id="separator2" type="separator"/>
+            
+            <Field id="vacancyTimeout" type="textfield" defaultValue="300">
+                <Label>Vacancy Timeout (seconds):</Label>
+                <Description>Enter seconds or variable: %%v:123456789%%</Description>
+            </Field>
+            
+            <Field id="warningSeconds" type="textfield" defaultValue="0">
+                <Label>Warn before vacancy (seconds):</Label>
+                <Description>Run the warning action group this many seconds before timer expiry. 0 disables. Must be less than the vacancy timeout.</Description>
+            </Field>
+            
+            <Field id="warningActionId" type="menu" defaultValue="-1">
+                <Label>Pre-Vacancy Warning Action Group:</Label>
+                <List class="indigo.actionGroups"/>
+            </Field>
+            
+            <Field id="warningLogEnabled" type="checkbox" defaultValue="false">
+                <Label>Enter warning into log:</Label>
+                <Description>Write a log entry when the pre-vacancy warning fires</Description>
+            </Field>
+            
+            <Field id="separator3" type="separator"/>
+            
+            <Field id="logicalAssumptionsLabel" type="label">
+                <Label>Occupied Assumptions</Label>
+            </Field>
+            
+            <Field id="logicalAssumptionsExplanation" type="label" alignWithControl="true" fontColor="darkgray">
+                <Label>When a boundary door closes with the room occupied, the vacancy timer
+restarts from full. Any motion after that — while all doors stay closed —
+activates the logical assumption: the room is held occupied until a door
+opens again.</Label>
+            </Field>
+            
+            <Field id="useLogicalAssumptions" type="checkbox" defaultValue="false">
+                <Label>Enable logical assumptions:</Label>
+                <Description>Hold the room occupied when motion is seen with the door closed</Description>
+            </Field>
+            
+            <Field id="logicalAssumptionMaxDuration" type="textfield" defaultValue="7200" visibleBindingId="useLogicalAssumptions" visibleBindingValue="true">
+                <Label>Max assumption duration (seconds):</Label>
+                <Description>Safety net: force vacant after this long even if door hasn't opened.</Description>
+            </Field>
+            
+            <Field id="separator5" type="separator"/>
+            
+            <Field id="forceOffLabel" type="label">
+                <Label>Force Off Timeout (Safety Feature)</Label>
+            </Field>
+            
+            <Field id="useForceOffTimeout" type="checkbox" defaultValue="false">
+                <Label>Enable force off timeout:</Label>
+                <Description>Force vacant if no sensor activity for specified duration</Description>
+            </Field>
+            
+            <Field id="forceOffTimeout" type="textfield" defaultValue="14400" visibleBindingId="useForceOffTimeout" visibleBindingValue="true">
+                <Label>Force off timeout:</Label>
+                <Description>Duration of inactivity before forcing vacant (seconds or %%v:123456789%%)</Description>
+            </Field>
+            
+            <Field id="forceOffIncludeAssumptions" type="checkbox" defaultValue="true" visibleBindingId="useForceOffTimeout" visibleBindingValue="true">
+                <Label>Include logical assumptions:</Label>
+                <Description>Force off even when logically assumed occupied</Description>
+            </Field>
+            
+            <Field id="forceOffIncludeHold" type="checkbox" defaultValue="false" visibleBindingId="useForceOffTimeout" visibleBindingValue="true">
+                <Label>Include hold devices:</Label>
+                <Description>Force off even when hold is active (use with caution!)</Description>
+            </Field>
+            
+            <Field id="separator6" type="separator"/>
+            
+            <Field id="onOccupiedAction" type="menu">
+                <Label>On Occupied Action Group:</Label>
+                <List class="indigo.actionGroups"/>
+            </Field>
+            
+            <Field id="onVacantAction" type="menu">
+                <Label>On Vacant Action Group:</Label>
+                <List class="indigo.actionGroups"/>
+            </Field>
+            
+            <Field id="onHoldEnabledAction" type="menu">
+                <Label>On Hold Enabled Action Group:</Label>
+                <List class="indigo.actionGroups"/>
+            </Field>
+            
+            <Field id="onHoldDisabledAction" type="menu">
+                <Label>On Hold Disabled Action Group:</Label>
+                <List class="indigo.actionGroups"/>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="occupied">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Occupied</TriggerLabel>
+                <ControlPageLabel>Occupied</ControlPageLabel>
+            </State>
+            <State id="displayState">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Display State</TriggerLabel>
+                <ControlPageLabel>Display State</ControlPageLabel>
+            </State>
+            <State id="displayStateCP">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Display State CP</TriggerLabel>
+                <ControlPageLabel>Display State CP</ControlPageLabel>
+            </State>
+            <State id="timerRemainingCP">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Timer Remaining CP</TriggerLabel>
+                <ControlPageLabel>Timer Remaining CP</ControlPageLabel>
+            </State>
+            <State id="holdActive">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Hold Active</TriggerLabel>
+                <ControlPageLabel>Hold Active</ControlPageLabel>
+            </State>
+            <State id="lastTrigger">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Trigger</TriggerLabel>
+                <ControlPageLabel>Last Trigger</ControlPageLabel>
+            </State>
+            <State id="lastChange">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Change</TriggerLabel>
+                <ControlPageLabel>Last Change</ControlPageLabel>
+            </State>
+            <State id="timerRemaining">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Timer Remaining</TriggerLabel>
+                <ControlPageLabel>Timer Remaining</ControlPageLabel>
+            </State>
+            <State id="timerDuration">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Timer Duration</TriggerLabel>
+                <ControlPageLabel>Timer Duration</ControlPageLabel>
+            </State>
+            <State id="timerExpiresAt">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Timer Expires At</TriggerLabel>
+                <ControlPageLabel>Timer Expires At</ControlPageLabel>
+            </State>
+            <State id="logicallyTrapped">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Logically Trapped</TriggerLabel>
+                <ControlPageLabel>Logically Trapped</ControlPageLabel>
+            </State>
+            <State id="unoccupiedAssumption">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Unoccupied Assumption</TriggerLabel>
+                <ControlPageLabel>Unoccupied Assumption</ControlPageLabel>
+            </State>
+            <State id="assumedOccupiedSince">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Assumed Occupied Since</TriggerLabel>
+                <ControlPageLabel>Assumed Occupied Since</ControlPageLabel>
+            </State>
+            <State id="lastSensorActivity">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Sensor Activity</TriggerLabel>
+                <ControlPageLabel>Last Sensor Activity</ControlPageLabel>
+            </State>
+            <State id="autoMode">
+                <ValueType boolType="YesNo">Boolean</ValueType>
+                <TriggerLabel>Auto Mode (auto on / manual off)</TriggerLabel>
+                <ControlPageLabel>Auto Mode</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayState</UiDisplayStateId>
+        <SupportsOnState>true</SupportsOnState>
+    </Device>
+    
+    <!-- Occupancy Hold Device (auto-created) -->
+    <Device type="relay" id="occupancyHold">
+        <Name>Room Occupancy Hold</Name>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu">
+                <Label>Room Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+            <Field id="roomName" type="textfield" readonly="true">
+                <Label>Room Name:</Label>
+            </Field>
+            <Field id="logHoldDeactivated" type="checkbox" defaultValue="false">
+                <Label>Log hold deactivation:</Label>
+                <Description>Write "Occupancy hold deactivated" to the Event Log when this hold is turned off</Description>
+            </Field>
+        </ConfigUI>
+        <UiDisplayStateId>onOffState</UiDisplayStateId>
+    </Device>
+    
+    <!-- Room Occupancy Control Device (manually created — like the Hold device).
+         Provides direct on/off control of room occupancy when the parent Room
+         Occupancy device is in auto mode. Inert when the parent is in manual mode. -->
+    <Device type="relay" id="occupancyControl">
+        <Name>Room Occupancy Control</Name>
+        <ConfigUI>
+            <Field id="parentOccupancyId" type="menu">
+                <Label>Room Occupancy Sensor:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+            <Field id="occupancyControlDescription" type="label" alignWithControl="true" fontColor="darkgray">
+                <Label>When the linked Room Occupancy device is in auto mode, this device's on/off
+directly controls the room's occupied state. Turning on starts the vacancy timer
+(presence sensors will cancel it if active); turning off forces the room vacant.
+Both fire the room's on-occupied / on-vacant action groups.
+
+When the room is in manual mode, this device is inert — toggling it has no effect
+beyond a log entry, and it stays off because you can't control a room that's in
+manual mode.</Label>
+            </Field>
+        </ConfigUI>
+        <UiDisplayStateId>onOffState</UiDisplayStateId>
+    </Device>
+    
+    <!-- Zone Occupancy Sensor -->
+    <Device type="relay" id="zoneOccupancy">
+        <Name>Zone Occupancy Sensor</Name>
+        <ConfigUI>
+            <Field id="zoneName" type="textfield">
+                <Label>Zone Name:</Label>
+            </Field>
+            
+            <Field id="separator1" type="separator"/>
+            
+            <Field id="memberRoomsLabel" type="label">
+                <Label>Member Rooms (zone is occupied if ANY selected room is occupied)</Label>
+            </Field>
+            <Field id="memberRooms" type="list" rows="12">
+                <Label>Member Rooms:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+            
+            <Field id="separator2" type="separator"/>
+            
+            <Field id="zoneOnBehaviorLabel" type="label">
+                <Label>When the zone is turned ON, how should member rooms be set?</Label>
+            </Field>
+            <Field id="zoneOnBehavior" type="menu" defaultValue="manual_on">
+                <Label>Zone On Behavior:</Label>
+                <List>
+                    <Option value="manual_on">Manual On (start vacancy timer, fire triggers/actions)</Option>
+                    <Option value="force_occupied">Force Occupied (no timer, hold until zone turned off)</Option>
+                </List>
+            </Field>
+            
+            <Field id="separator3" type="separator"/>
+            
+            <Field id="zoneOffBehaviorLabel" type="label">
+                <Label>When the zone is turned OFF, how should member rooms with active presence sensors be handled?</Label>
+            </Field>
+            <Field id="zoneOffBehavior" type="menu" defaultValue="mirror_members">
+                <Label>Zone Off Behavior:</Label>
+                <List>
+                    <Option value="mirror_members">Mirror Members (skip presence-active rooms; zone stays on if any remain occupied)</Option>
+                    <Option value="skip_with_presence">Skip With Presence (skip presence-active rooms; force zone off anyway)</Option>
+                    <Option value="force_off">Force Off (override presence sensors and turn all member rooms off)</Option>
+                </List>
+            </Field>
+            
+            <Field id="separator4" type="separator"/>
+            
+            <Field id="onOccupiedAction" type="menu">
+                <Label>On Occupied Action Group:</Label>
+                <List class="indigo.actionGroups"/>
+            </Field>
+            
+            <Field id="onVacantAction" type="menu">
+                <Label>On Vacant Action Group:</Label>
+                <List class="indigo.actionGroups"/>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="occupied">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Occupied</TriggerLabel>
+                <ControlPageLabel>Occupied</ControlPageLabel>
+            </State>
+            <State id="displayState">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Display State</TriggerLabel>
+                <ControlPageLabel>Display State</ControlPageLabel>
+            </State>
+            <State id="occupiedRoomCount">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Occupied Room Count</TriggerLabel>
+                <ControlPageLabel>Occupied Room Count</ControlPageLabel>
+            </State>
+            <State id="memberRoomCount">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Member Room Count</TriggerLabel>
+                <ControlPageLabel>Member Room Count</ControlPageLabel>
+            </State>
+            <State id="occupiedRooms">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Occupied Rooms</TriggerLabel>
+                <ControlPageLabel>Occupied Rooms</ControlPageLabel>
+            </State>
+            <State id="lastChange">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Change</TriggerLabel>
+                <ControlPageLabel>Last Change</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayState</UiDisplayStateId>
+        <SupportsOnState>true</SupportsOnState>
+    </Device>
+    
+    <!-- Routine -->
+    <Device type="relay" id="routine">
+        <Name>Routine</Name>
+        <ConfigUI>
+            <Field id="routineHelp" type="label" fontColor="darkgray">
+                <Label>Turn this device on (from Siri, HomeKit, a Shortcut, an action or a control page) to run the routine. It runs every Routine Step linked to it, in order, then switches itself back off. The reply is put together in the summary state.</Label>
+            </Field>
+            
+            <Field id="separator_r1" type="separator"/>
+            
+            <Field id="openingText" type="textfield" defaultValue="">
+                <Label>Start the reply with:</Label>
+                <Description>e.g. "Night, Mike." — %%d:ID:state%% and %%v:ID%% codes work here</Description>
+            </Field>
+            <Field id="closingText" type="textfield" defaultValue="">
+                <Label>End the reply with:</Label>
+            </Field>
+            <Field id="emptyText" type="textfield" defaultValue="All done.">
+                <Label>If no step has anything to say:</Label>
+            </Field>
+            <Field id="summaryVariableId" type="menu" defaultValue="-1">
+                <Label>Also put the reply in variable:</Label>
+                <List class="indigo.variables"/>
+                <Description>Handy for a Shortcut to read and speak</Description>
+            </Field>
+            
+            <Field id="separator_r2" type="separator"/>
+            
+            <Field id="useTimeWindow" type="checkbox" defaultValue="false">
+                <Label>Only run at certain times:</Label>
+            </Field>
+            <Field id="windowStart" type="textfield" defaultValue="21:00" visibleBindingId="useTimeWindow" visibleBindingValue="true">
+                <Label>From (HH:MM):</Label>
+            </Field>
+            <Field id="windowEnd" type="textfield" defaultValue="03:00" visibleBindingId="useTimeWindow" visibleBindingValue="true">
+                <Label>Until (HH:MM):</Label>
+                <Description>Can run past midnight, e.g. 21:00 until 03:00</Description>
+            </Field>
+            <Field id="outsideWindowText" type="textfield" defaultValue="It's a bit early for that, isn't it?" visibleBindingId="useTimeWindow" visibleBindingValue="true">
+                <Label>Reply at other times:</Label>
+                <Description>The routine doesn't run; this is the reply instead</Description>
+            </Field>
+            
+            <Field id="separator_r3" type="separator"/>
+            
+            <Field id="modeControllerId" type="menu" defaultValue="">
+                <Label>Switch on a special mode:</Label>
+                <List class="self" filter="" method="getControllerDevicesOptional"/>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="modeName" type="textfield" defaultValue="">
+                <Label>Special mode name:</Label>
+                <Description>e.g. Bedtime. Switched on before the steps run.</Description>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="onOffState">
+                <ValueType boolType="OnOff">Boolean</ValueType>
+                <TriggerLabel>Running</TriggerLabel>
+                <ControlPageLabel>Running</ControlPageLabel>
+            </State>
+            <State id="summary">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Reply</TriggerLabel>
+                <ControlPageLabel>Reply</ControlPageLabel>
+            </State>
+            <State id="lastRun">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Run</TriggerLabel>
+                <ControlPageLabel>Last Run</ControlPageLabel>
+            </State>
+            <State id="lastResult">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Result</TriggerLabel>
+                <ControlPageLabel>Last Result</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>onOffState</UiDisplayStateId>
+    </Device>
+    
+    <!-- Routine Step -->
+    <Device type="custom" id="routineStep">
+        <Name>Routine Step</Name>
+        <ConfigUI>
+            <Field id="routineId" type="menu">
+                <Label>Part of routine:</Label>
+                <List class="self" filter="" method="getRoutines"/>
+            </Field>
+            <Field id="order" type="textfield" defaultValue="10">
+                <Label>Order:</Label>
+                <Description>Steps run lowest first (10, 20, 30… leaves room to slot more in). Disable the device to skip it.</Description>
+            </Field>
+            
+            <Field id="separator_s1" type="separator"/>
+            
+            <Field id="conditionMatch" type="menu" defaultValue="all">
+                <Label>Run this step when:</Label>
+                <List>
+                    <Option value="all">All the conditions below are met (or there are none)</Option>
+                    <Option value="any">Any condition below is met</Option>
+                </List>
+            </Field>
+            <Field id="cond1Type" type="menu" defaultValue="none">
+                <Label>Only if 1:</Label>
+                <List>
+                    <Option value="none">— nothing —</Option>
+                    <Option value="devices">A group of devices is on / off</Option>
+                    <Option value="state">A device state</Option>
+                    <Option value="variable">A variable</Option>
+                </List>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="cond1Devices" type="list" rows="6" visibleBindingId="cond1Type" visibleBindingValue="devices">
+                <Label>Devices:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+            <Field id="cond1DevicesRule" type="menu" defaultValue="allOff" visibleBindingId="cond1Type" visibleBindingValue="devices">
+                <Label>Met when:</Label>
+                <List>
+                    <Option value="allOff">All of them are off</Option>
+                    <Option value="allOn">All of them are on</Option>
+                    <Option value="anyOn">Any of them is on</Option>
+                    <Option value="anyOff">Any of them is off</Option>
+                </List>
+            </Field>
+            <Field id="cond1Device" type="menu" visibleBindingId="cond1Type" visibleBindingValue="state">
+                <Label>Device:</Label>
+                <List class="indigo.devices"/>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="cond1State" type="menu" visibleBindingId="cond1Type" visibleBindingValue="state">
+                <Label>State:</Label>
+                <List class="self" filter="cond1Device" method="getStateList" dynamicReload="true"/>
+            </Field>
+            <Field id="cond1Variable" type="menu" visibleBindingId="cond1Type" visibleBindingValue="variable">
+                <Label>Variable:</Label>
+                <List class="indigo.variables"/>
+            </Field>
+            <Field id="cond1Op" type="menu" defaultValue="true" visibleBindingId="cond1Type" visibleBindingValue="state,variable">
+                <Label>Is:</Label>
+                <List>
+                    <Option value="true">On / true / open</Option>
+                    <Option value="false">Off / false / closed</Option>
+                    <Option value="eq">Equal to</Option>
+                    <Option value="ne">Not equal to</Option>
+                    <Option value="gt">Greater than</Option>
+                    <Option value="lt">Less than</Option>
+                    <Option value="contains">Contains</Option>
+                </List>
+            </Field>
+            <Field id="cond1Value" type="textfield" visibleBindingId="cond1Type" visibleBindingValue="state,variable">
+                <Label>Value:</Label>
+                <Description>For equal / not equal / greater / less / contains. Text matches ignore capitals.</Description>
+            </Field>
+            <Field id="cond2Type" type="menu" defaultValue="none">
+                <Label>Only if 2:</Label>
+                <List>
+                    <Option value="none">— nothing —</Option>
+                    <Option value="devices">A group of devices is on / off</Option>
+                    <Option value="state">A device state</Option>
+                    <Option value="variable">A variable</Option>
+                </List>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="cond2Devices" type="list" rows="6" visibleBindingId="cond2Type" visibleBindingValue="devices">
+                <Label>Devices:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+            <Field id="cond2DevicesRule" type="menu" defaultValue="allOff" visibleBindingId="cond2Type" visibleBindingValue="devices">
+                <Label>Met when:</Label>
+                <List>
+                    <Option value="allOff">All of them are off</Option>
+                    <Option value="allOn">All of them are on</Option>
+                    <Option value="anyOn">Any of them is on</Option>
+                    <Option value="anyOff">Any of them is off</Option>
+                </List>
+            </Field>
+            <Field id="cond2Device" type="menu" visibleBindingId="cond2Type" visibleBindingValue="state">
+                <Label>Device:</Label>
+                <List class="indigo.devices"/>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="cond2State" type="menu" visibleBindingId="cond2Type" visibleBindingValue="state">
+                <Label>State:</Label>
+                <List class="self" filter="cond2Device" method="getStateList" dynamicReload="true"/>
+            </Field>
+            <Field id="cond2Variable" type="menu" visibleBindingId="cond2Type" visibleBindingValue="variable">
+                <Label>Variable:</Label>
+                <List class="indigo.variables"/>
+            </Field>
+            <Field id="cond2Op" type="menu" defaultValue="true" visibleBindingId="cond2Type" visibleBindingValue="state,variable">
+                <Label>Is:</Label>
+                <List>
+                    <Option value="true">On / true / open</Option>
+                    <Option value="false">Off / false / closed</Option>
+                    <Option value="eq">Equal to</Option>
+                    <Option value="ne">Not equal to</Option>
+                    <Option value="gt">Greater than</Option>
+                    <Option value="lt">Less than</Option>
+                    <Option value="contains">Contains</Option>
+                </List>
+            </Field>
+            <Field id="cond2Value" type="textfield" visibleBindingId="cond2Type" visibleBindingValue="state,variable">
+                <Label>Value:</Label>
+                <Description>For equal / not equal / greater / less / contains. Text matches ignore capitals.</Description>
+            </Field>
+            <Field id="cond3Type" type="menu" defaultValue="none">
+                <Label>Only if 3:</Label>
+                <List>
+                    <Option value="none">— nothing —</Option>
+                    <Option value="devices">A group of devices is on / off</Option>
+                    <Option value="state">A device state</Option>
+                    <Option value="variable">A variable</Option>
+                </List>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="cond3Devices" type="list" rows="6" visibleBindingId="cond3Type" visibleBindingValue="devices">
+                <Label>Devices:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+            <Field id="cond3DevicesRule" type="menu" defaultValue="allOff" visibleBindingId="cond3Type" visibleBindingValue="devices">
+                <Label>Met when:</Label>
+                <List>
+                    <Option value="allOff">All of them are off</Option>
+                    <Option value="allOn">All of them are on</Option>
+                    <Option value="anyOn">Any of them is on</Option>
+                    <Option value="anyOff">Any of them is off</Option>
+                </List>
+            </Field>
+            <Field id="cond3Device" type="menu" visibleBindingId="cond3Type" visibleBindingValue="state">
+                <Label>Device:</Label>
+                <List class="indigo.devices"/>
+                <CallbackMethod>menuChanged</CallbackMethod>
+            </Field>
+            <Field id="cond3State" type="menu" visibleBindingId="cond3Type" visibleBindingValue="state">
+                <Label>State:</Label>
+                <List class="self" filter="cond3Device" method="getStateList" dynamicReload="true"/>
+            </Field>
+            <Field id="cond3Variable" type="menu" visibleBindingId="cond3Type" visibleBindingValue="variable">
+                <Label>Variable:</Label>
+                <List class="indigo.variables"/>
+            </Field>
+            <Field id="cond3Op" type="menu" defaultValue="true" visibleBindingId="cond3Type" visibleBindingValue="state,variable">
+                <Label>Is:</Label>
+                <List>
+                    <Option value="true">On / true / open</Option>
+                    <Option value="false">Off / false / closed</Option>
+                    <Option value="eq">Equal to</Option>
+                    <Option value="ne">Not equal to</Option>
+                    <Option value="gt">Greater than</Option>
+                    <Option value="lt">Less than</Option>
+                    <Option value="contains">Contains</Option>
+                </List>
+            </Field>
+            <Field id="cond3Value" type="textfield" visibleBindingId="cond3Type" visibleBindingValue="state,variable">
+                <Label>Value:</Label>
+                <Description>For equal / not equal / greater / less / contains. Text matches ignore capitals.</Description>
+            </Field>
+            
+            <Field id="separator_s2" type="separator"/>
+            
+            <Field id="actionType" type="menu" defaultValue="none">
+                <Label>Do:</Label>
+                <List>
+                    <Option value="none">Nothing</Option>
+                    <Option value="actionGroup">Run an action group</Option>
+                    <Option value="turnOn">Turn a device on</Option>
+                    <Option value="turnOff">Turn a device off</Option>
+                    <Option value="toggle">Toggle a device</Option>
+                    <Option value="setLevel">Set a dimmer to a level</Option>
+                </List>
+            </Field>
+            <Field id="actionGroupId" type="menu" visibleBindingId="actionType" visibleBindingValue="actionGroup">
+                <Label>Action group:</Label>
+                <List class="indigo.actionGroups"/>
+            </Field>
+            <Field id="actionDeviceId" type="menu" visibleBindingId="actionType" visibleBindingValue="turnOn,turnOff,toggle,setLevel">
+                <Label>Device:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+            <Field id="actionLevel" type="textfield" defaultValue="50" visibleBindingId="actionType" visibleBindingValue="setLevel">
+                <Label>Level (%):</Label>
+            </Field>
+            
+            <Field id="separator_s3" type="separator"/>
+            
+            <Field id="sayWhenMet" type="textfield" defaultValue="">
+                <Label>Say:</Label>
+                <Description>Added to the reply when the step runs. %%d:ID:state%% and %%v:ID%% codes work.</Description>
+            </Field>
+            <Field id="sayOtherwise" type="textfield" defaultValue="">
+                <Label>Otherwise say:</Label>
+                <Description>Added when the conditions aren't met (optional)</Description>
+            </Field>
+            <Field id="sayVariableId" type="menu" defaultValue="-1">
+                <Label>Also say the text of variable:</Label>
+                <List class="indigo.variables"/>
+                <Description>For anything your own scripts work out, e.g. a weather summary</Description>
+            </Field>
+            
+            <Field id="separator_s4" type="separator"/>
+            
+            <Field id="useScript" type="checkbox" defaultValue="false">
+                <Label>Run a Python script:</Label>
+                <Description>Runs when the step runs, after the action above</Description>
+            </Field>
+            <Field id="scriptPath" type="textfield" defaultValue="" visibleBindingId="useScript" visibleBindingValue="true">
+                <Label>Script file:</Label>
+                <Description>Full path to a .py file. Anything passed to say("…") joins the reply. The script also gets indigo, routine, step, now, log(), datetime and timedelta.</Description>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="lastResult">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Result</TriggerLabel>
+                <ControlPageLabel>Last Result</ControlPageLabel>
+            </State>
+            <State id="lastMessage">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Message</TriggerLabel>
+                <ControlPageLabel>Last Message</ControlPageLabel>
+            </State>
+            <State id="lastRun">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Run</TriggerLabel>
+                <ControlPageLabel>Last Run</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>lastResult</UiDisplayStateId>
+    </Device>
+</Devices>

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<MenuItems>
+    <MenuItem id="showDeviceDetails">
+        <Name>Show Room Occupancy Details...</Name>
+        <CallbackMethod>showDeviceDetails</CallbackMethod>
+        <ConfigUI>
+            <Field id="deviceToShow" type="menu">
+                <Label>Select Room Occupancy Device:</Label>
+                <List class="self" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </MenuItem>
+</MenuItems>

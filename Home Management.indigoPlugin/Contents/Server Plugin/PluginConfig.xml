@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<PluginConfig>
+    <Field id="logLevel" type="menu" defaultValue="info">
+        <Label>Log verbosity:</Label>
+        <List>
+            <Option value="none">None — silent (errors only)</Option>
+            <Option value="info">Info — state changes only</Option>
+            <Option value="detailed">Detailed — state changes + the why</Option>
+            <Option value="debug">Debug — plugin internals (trap, timers, sensor changes)</Option>
+            <Option value="detailed_debug">Detailed Debug — firehose, every device update</Option>
+        </List>
+    </Field>
+    <Field id="logLevelDescription" type="label" fontColor="darkgray" alignWithControl="true">
+        <Label>Info is the default. Detailed adds reasoning (triggers, sustain reasons).
+Debug is for diagnosing plugin behaviour. Detailed Debug is very verbose and only for troubleshooting.</Label>
+    </Field>
+</PluginConfig>

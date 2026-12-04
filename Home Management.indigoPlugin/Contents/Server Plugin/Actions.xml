@@ -1,0 +1,149 @@
+<?xml version="1.0"?>
+<Actions>
+    <!-- House Mode Actions -->
+    <Action id="setMode" deviceFilter="self.homeModeController">
+        <Name>Set House Mode</Name>
+        <ConfigUI>
+            <Field id="controllerId" type="menu" hidden="true">
+                <Label>Controller:</Label>
+                <List class="self" filter="id" method="getControllerDevices"/>
+            </Field>
+            <Field id="modeName" type="textfield">
+                <Label>Mode Name:</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+    
+    <Action id="setNormalMode" deviceFilter="self.homeModeController">
+        <Name>Return to Normal Mode</Name>
+        <ConfigUI>
+            <Field id="controllerId" type="menu" hidden="true">
+                <Label>Controller:</Label>
+                <List class="self" filter="id" method="getControllerDevices"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+    
+    <Action id="setSpecialMode" deviceFilter="self.homeModeController">
+        <Name>Set Special Mode</Name>
+        <ConfigUI>
+            <Field id="controllerId" type="menu" hidden="true">
+                <Label>Controller:</Label>
+                <List class="self" filter="id" method="getControllerDevices"/>
+            </Field>
+            <Field id="modeName" type="textfield">
+                <Label>Special Mode Name:</Label>
+            </Field>
+            <Field id="durationOverrideMinutes" type="textfield" defaultValue="">
+                <Label>Duration Override (minutes, optional):</Label>
+                <Description>Leave blank to use the mode's default. Only applies if the mode's auto-end is "Timed".</Description>
+            </Field>
+        </ConfigUI>
+    </Action>
+    
+    <Action id="endSpecialMode" deviceFilter="self.homeModeController">
+        <Name>End Special Mode</Name>
+        <ConfigUI>
+            <Field id="controllerId" type="menu" hidden="true">
+                <Label>Controller:</Label>
+                <List class="self" filter="id" method="getControllerDevices"/>
+            </Field>
+            <Field id="modeName" type="textfield" defaultValue="">
+                <Label>Special mode to end (optional):</Label>
+                <Description>Leave blank to end the one currently in charge</Description>
+            </Field>
+        </ConfigUI>
+    </Action>
+    
+    <Action id="runRoutine" deviceFilter="self.routine">
+        <Name>Run Routine</Name>
+        <CallbackMethod>runRoutineAction</CallbackMethod>
+    </Action>
+    
+    <!-- Room Occupancy Actions -->
+    <Action id="testSensor" deviceFilter="self.roomOccupancy">
+        <Name>Test Sensor (Debug)</Name>
+        <CallbackMethod>testSensor</CallbackMethod>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu" hidden="true">
+                <Label>Room:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+            <Field id="sensorId" type="menu">
+                <Label>Sensor to Test:</Label>
+                <List class="indigo.devices"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+    
+    <Action id="setRoomOccupied" deviceFilter="self.roomOccupancy">
+        <Name>Set Room Occupied</Name>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu" hidden="true">
+                <Label>Room:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+    
+    <Action id="setRoomVacant" deviceFilter="self.roomOccupancy">
+        <Name>Set Room Vacant</Name>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu" hidden="true">
+                <Label>Room:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+    
+    <Action id="enableOccupancyHold" deviceFilter="self.roomOccupancy">
+        <Name>Enable Occupancy Hold</Name>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu" hidden="true">
+                <Label>Room:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+    
+    <Action id="disableOccupancyHold" deviceFilter="self.roomOccupancy">
+        <Name>Disable Occupancy Hold</Name>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu" hidden="true">
+                <Label>Room:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+    
+    <Action id="resetRoomTimer" deviceFilter="self.roomOccupancy">
+        <Name>Reset Room Timer</Name>
+        <ConfigUI>
+            <Field id="occupancySensorId" type="menu" hidden="true">
+                <Label>Room:</Label>
+                <List class="self" filter="id" method="getOccupancySensors"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+    
+    <!-- Suppress Occupancy Trigger Actions -->
+    <Action id="suppressOccupancyTrigger" deviceFilter="self">
+        <Name>Suppress Occupancy Trigger</Name>
+        <ConfigUI>
+            <Field id="deviceToSuppress" type="menu">
+                <Label>Device to Suppress:</Label>
+                <List class="indigo.devices" filter="" method="" dynamicReload="false"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+    
+    <Action id="enableOccupancyTrigger" deviceFilter="self">
+        <Name>Enable Occupancy Trigger</Name>
+        <ConfigUI>
+            <Field id="deviceToEnable" type="menu">
+                <Label>Device to Enable:</Label>
+                <List class="indigo.devices" filter="" method="" dynamicReload="false"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+</Actions>
