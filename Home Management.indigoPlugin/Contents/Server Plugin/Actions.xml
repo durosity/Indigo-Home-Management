@@ -3,6 +3,7 @@
     <!-- House Mode Actions -->
     <Action id="setMode" deviceFilter="self.homeModeController">
         <Name>Set House Mode</Name>
+        <CallbackMethod>setMode</CallbackMethod>
         <ConfigUI>
             <Field id="controllerId" type="menu" hidden="true">
                 <Label>Controller:</Label>
@@ -16,6 +17,7 @@
     
     <Action id="setNormalMode" deviceFilter="self.homeModeController">
         <Name>Return to Normal Mode</Name>
+        <CallbackMethod>setNormalMode</CallbackMethod>
         <ConfigUI>
             <Field id="controllerId" type="menu" hidden="true">
                 <Label>Controller:</Label>
@@ -26,6 +28,7 @@
     
     <Action id="setSpecialMode" deviceFilter="self.homeModeController">
         <Name>Set Special Mode</Name>
+        <CallbackMethod>setSpecialMode</CallbackMethod>
         <ConfigUI>
             <Field id="controllerId" type="menu" hidden="true">
                 <Label>Controller:</Label>
@@ -43,6 +46,7 @@
     
     <Action id="endSpecialMode" deviceFilter="self.homeModeController">
         <Name>End Special Mode</Name>
+        <CallbackMethod>endSpecialMode</CallbackMethod>
         <ConfigUI>
             <Field id="controllerId" type="menu" hidden="true">
                 <Label>Controller:</Label>
@@ -78,6 +82,7 @@
     
     <Action id="setRoomOccupied" deviceFilter="self.roomOccupancy">
         <Name>Set Room Occupied</Name>
+        <CallbackMethod>setRoomOccupied</CallbackMethod>
         <ConfigUI>
             <Field id="occupancySensorId" type="menu" hidden="true">
                 <Label>Room:</Label>
@@ -88,6 +93,7 @@
     
     <Action id="setRoomVacant" deviceFilter="self.roomOccupancy">
         <Name>Set Room Vacant</Name>
+        <CallbackMethod>setRoomVacant</CallbackMethod>
         <ConfigUI>
             <Field id="occupancySensorId" type="menu" hidden="true">
                 <Label>Room:</Label>
@@ -98,6 +104,7 @@
     
     <Action id="enableOccupancyHold" deviceFilter="self.roomOccupancy">
         <Name>Enable Occupancy Hold</Name>
+        <CallbackMethod>enableOccupancyHold</CallbackMethod>
         <ConfigUI>
             <Field id="occupancySensorId" type="menu" hidden="true">
                 <Label>Room:</Label>
@@ -108,6 +115,7 @@
     
     <Action id="disableOccupancyHold" deviceFilter="self.roomOccupancy">
         <Name>Disable Occupancy Hold</Name>
+        <CallbackMethod>disableOccupancyHold</CallbackMethod>
         <ConfigUI>
             <Field id="occupancySensorId" type="menu" hidden="true">
                 <Label>Room:</Label>
@@ -118,6 +126,7 @@
     
     <Action id="resetRoomTimer" deviceFilter="self.roomOccupancy">
         <Name>Reset Room Timer</Name>
+        <CallbackMethod>resetRoomTimer</CallbackMethod>
         <ConfigUI>
             <Field id="occupancySensorId" type="menu" hidden="true">
                 <Label>Room:</Label>
@@ -129,6 +138,7 @@
     <!-- Suppress Occupancy Trigger Actions -->
     <Action id="suppressOccupancyTrigger" deviceFilter="self">
         <Name>Suppress Occupancy Trigger</Name>
+        <CallbackMethod>suppressOccupancyTrigger</CallbackMethod>
         <ConfigUI>
             <Field id="deviceToSuppress" type="menu">
                 <Label>Device to Suppress:</Label>
@@ -139,6 +149,7 @@
     
     <Action id="enableOccupancyTrigger" deviceFilter="self">
         <Name>Enable Occupancy Trigger</Name>
+        <CallbackMethod>enableOccupancyTrigger</CallbackMethod>
         <ConfigUI>
             <Field id="deviceToEnable" type="menu">
                 <Label>Device to Enable:</Label>

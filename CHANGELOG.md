@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.58
+
+Fix release. 11 actions couldn't run from triggers, schedules or Action Groups because they weren't wired to their handlers (Indigo logs "plugin does not have a <CallbackMethod> specified"). Now fixed: Set House Mode, Set Normal Mode, Set Special Mode, End Special Mode, Set Room Occupied, Set Room Vacant, Enable/Disable Occupancy Hold, Reset Room Timer, Suppress/Enable Occupancy Trigger.
+
 ## 1.0.57
 
 Performance release. If the Indigo client was getting sluggish with Home Management installed, this is for you.
